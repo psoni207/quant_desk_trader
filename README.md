@@ -98,35 +98,66 @@ IntradayTrade/
 
 ---
 
-## Quick Start (Local)
+## Prerequisites
 
-Requires **Python 3.8+** (standard library only; no `pip install` needed).
+### For Local Execution
+* **Python 3.8+** (`python:3.11-slim` used in the container; built strictly on Python's standard library—no `pip install` packages required). Verify with `python3 --version`.
+* **Git** (optional, for cloning the repository).
+* **Open local port `8080`** (or set a custom port via `PORT=8090`).
+* **Outbound HTTPS / WebSocket access (optional)**: Enables live Binance/market feeds; when offline or blocked, engines cleanly fall back to simulated/proxy telemetry with clear dashboard status badges.
 
-```bash
-git clone https://github.com/psoni207/india_day_trader.git
-cd india_day_trader
-python3 run.py
-```
+### For Docker / Cloud Deployment
+* **Docker Engine** & **Docker Compose v2** (`docker compose version`).
+* **SSH key + inbound TCP rule on port `8080`** if deploying to a remote VM via [`deploy.sh`](deploy.sh).
 
-Open **[http://localhost:8080](http://localhost:8080)** in your browser (`PORT` defaults to `8080` and can be overridden via environment variable).
+---
+
+## How to Run the App
+
+### Option 1: Run Locally with Python (Recommended for Development)
+1. **Clone the repository and enter the directory:**
+   ```bash
+   git clone https://github.com/psoni207/quant_desk_trader.git
+   cd quant_desk_trader
+   ```
+2. *(Optional)* Create and activate a virtual environment:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+3. **Start the multi-asset terminal (`BTC` + `NIFTY` + `XAU/USD`):**
+   ```bash
+   python3 run.py
+   ```
+   To run on a different port (for example `8090` if `8080` is busy):
+   ```bash
+   PORT=8090 python3 run.py
+   ```
+   *(If you only want the standalone BTC engine without Gold/NIFTY, run `python3 main.py`.)*
+4. **Open the Dashboard:**
+   Visit **[http://localhost:8080](http://localhost:8080)** in your browser.
+5. **Stop the App:**
+   Press `Ctrl+C` in the terminal to cleanly shut down the engines, HTTP/SSE server, and SQLite connections.
 
 ---
 
 ## Docker & Cloud Deployment
 
-### Local Docker Compose
+### Option 2: Run with Docker Compose (Local Container)
 ```bash
 docker compose up -d --build
 docker compose ps
+docker compose logs -f
 ```
-The container exposes port `8080`, mounts `./data:/app/data` for persistent SQLite storage, runs under `TZ=Asia/Kolkata`, and defines a container health check against `GET /api/status`.
+The container exposes port `8080`, mounts `./data:/app/data` for persistent SQLite storage, runs under `TZ=Asia/Kolkata`, and defines a container health check against `GET /api/status`. Stop it with `docker compose down`.
 
-### Remote Server Deploy (`deploy.sh`)
+### Option 3: Remote Server Deploy (`deploy.sh`)
 `deploy.sh` packages workspace source files (excluding `venv`, caches, and local `*.db*`), preserves an existing remote `data/intraday.db` (seeding only if missing), and runs `docker compose up -d --build` over SSH:
 
 ```bash
 SSH_KEY=/path/to/your-key.key REMOTE_HOST=ubuntu@<server-ip> ./deploy.sh
 ```
+Open `http://<server-ip>:8080` in your browser (ensure your cloud firewall/ingress allows inbound TCP on port `8080`).
 
 ---
 
