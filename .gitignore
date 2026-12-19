@@ -1,0 +1,28 @@
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# SQLite databases & runtime logs (preserve data/.gitkeep)
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+*.log
+
+# Environment & local secrets / SSH keys
+.env
+.env.*
+*.key
+*.pem
+
+# macOS & IDE metadata
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
