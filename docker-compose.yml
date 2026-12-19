@@ -1,0 +1,16 @@
+services:
+  quant-desk-trader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: quant-desk-trader:latest
+    container_name: quant-desk-trader
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - TZ=Asia/Kolkata
+      - PORT=8080
+      - PYTHONUNBUFFERED=1
